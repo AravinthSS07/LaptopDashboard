@@ -1,9 +1,0 @@
-﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
-<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
-    <Import Project="$(NuGetPackageRoot)microsoft.bcl.numerics\9.0.0\buildTransitive\netcoreapp2.0\Microsoft.Bcl.Numerics.targets" Condition="Exists('$(NuGetPackageRoot)microsoft.bcl.numerics\9.0.0\buildTransitive\netcoreapp2.0\Microsoft.Bcl.Numerics.targets')" />
-    <Import Project="$(NuGetPackageRoot)system.numerics.tensors\9.0.0\buildTransitive\netcoreapp2.0\System.Numerics.Tensors.targets" Condition="Exists('$(NuGetPackageRoot)system.numerics.tensors\9.0.0\buildTransitive\netcoreapp2.0\System.Numerics.Tensors.targets')" />
-    <Import Project="$(NuGetPackageRoot)system.diagnostics.performancecounter\11.0.0\buildTransitive\netcoreapp2.0\System.Diagnostics.PerformanceCounter.targets" Condition="Exists('$(NuGetPackageRoot)system.diagnostics.performancecounter\11.0.0\buildTransitive\netcoreapp2.0\System.Diagnostics.PerformanceCounter.targets')" />
-    <Import Project="D:\Softwares\Visual Studio\Downloads\NuGetPackages\microsoft.windows.sdk.buildtools\10.0.26100.7705\buildTransitive\Microsoft.Windows.SDK.BuildTools.targets" Condition="Exists('D:\Softwares\Visual Studio\Downloads\NuGetPackages\microsoft.windows.sdk.buildtools\10.0.26100.7705\buildTransitive\Microsoft.Windows.SDK.BuildTools.targets')" />
-  </ImportGroup>
-</Project>

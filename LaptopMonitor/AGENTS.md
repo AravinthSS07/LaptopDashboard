@@ -13,3 +13,10 @@
 - Target `net8.0-windows10.0.22621.0` (or `net9.0-windows10.0.22621.0`) so WinRT APIs (`Windows.Devices.Power.Battery`, `UserNotificationListener`) resolve natively.
 - Keep idle CPU near 0%: never poll hardware counters unless at least one authenticated WebSocket client has requested `"mode": "full"`.
 - Preserve existing Visual Studio solution linkage between `LaptopMonitor.Agent` and `LaptopMonitor.Package` (`.wapproj`).
+
+## Version Control & Git Workflow
+- Ensure a `.gitignore` excluding Visual Studio, .NET, and MSIX build outputs (`bin/`, `obj/`, `.vs/`, `*.user`, `AppPackages/`, `BundleArtifacts/`, `*.pfx`) is committed before staging code.
+- Create dedicated branches for every new feature or bug fix using `feat/<short-name>` or `fix/<short-name>` instead of working directly on `main`.
+- Verify `dotnet build LaptopMonitor.Agent/LaptopMonitor.Agent.csproj` passes with zero errors before creating a commit.
+- Make an atomic commit using Conventional Commits (`feat:`, `fix:`, `chore:`) and run `git push -u origin <branch-name>` after completing each feature or bug fix.
+- Never force-push (`git push --force`) or commit local pairing PINs or test certificates.
