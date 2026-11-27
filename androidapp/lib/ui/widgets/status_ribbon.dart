@@ -51,10 +51,12 @@ class _StatusRibbonState extends State<StatusRibbon>
   }
 
   String _formatTime(DateTime time) {
-    final h = time.hour.toString().padLeft(2, '0');
+    final hour12 = time.hour % 12 == 0 ? 12 : time.hour % 12;
+    final h = hour12.toString().padLeft(2, '0');
     final m = time.minute.toString().padLeft(2, '0');
     final s = time.second.toString().padLeft(2, '0');
-    return '$h:$m:$s';
+    final period = time.hour >= 12 ? 'PM' : 'AM';
+    return '$h:$m:$s $period';
   }
 
   String _formatDate(DateTime time) {
