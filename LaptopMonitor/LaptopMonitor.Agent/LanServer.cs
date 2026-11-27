@@ -77,6 +77,7 @@ namespace LaptopMonitor.Agent
             _eventBridge.OnBatteryChanged += packet => _ = BroadcastToAllClientsAsync(packet);
             _eventBridge.OnVolumeChanged += packet => _ = BroadcastToAllClientsAsync(packet);
             _eventBridge.OnNotificationReceived += packet => _ = BroadcastToAllClientsAsync(packet);
+            _eventBridge.OnMediaChanged += packet => _ = BroadcastToAllClientsAsync(packet);
         }
 
         public bool Start()
@@ -321,8 +322,10 @@ namespace LaptopMonitor.Agent
                 // Send immediate snapshot upon authentication
                 var battery = _eventBridge.GetBatterySnapshot();
                 var volume = _eventBridge.GetVolumeSnapshot();
+                var media = _eventBridge.GetMediaSnapshot();
                 await SendJsonAsync(client, battery, ct);
                 await SendJsonAsync(client, volume, ct);
+                await SendJsonAsync(client, media, ct);
 
                 _ = ReceiveClientMessagesAsync(client, ct);
             }
@@ -425,6 +428,17 @@ namespace LaptopMonitor.Agent
                         if (root.TryGetProperty("muted", out var muteProp))
                         {
                             _eventBridge.SetMute(muteProp.GetBoolean());
+                        }
+                        break;
+
+                    case "media_control":
+                        if (root.TryGetProperty("action", out var actionProp))
+                        {
+                            string? action = actionProp.GetString();
+                            if (!string.IsNullOrEmpty(action))
+                            {
+                                _ = _eventBridge.SendMediaControlAsync(action);
+                            }
                         }
                         break;
                 }

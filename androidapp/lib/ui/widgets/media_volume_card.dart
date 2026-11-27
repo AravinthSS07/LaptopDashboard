@@ -26,21 +26,10 @@ class MediaVolumeCard extends StatelessWidget {
     this.isLandscape = false,
   });
 
-  String _formatDuration(Duration d) {
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final double progress = media.duration.inMilliseconds > 0
-        ? (media.position.inMilliseconds / media.duration.inMilliseconds)
-            .clamp(0.0, 1.0)
-        : 0.0;
-
     return Container(
-      padding: EdgeInsets.all(isLandscape ? 20.0 : 14.0),
+      padding: EdgeInsets.all(isLandscape ? 16.0 : 12.0),
       decoration: BoxDecoration(
         color: TonalTheme.surfaceContainer,
         borderRadius: BorderRadius.circular(TonalTheme.radiusContainer),
@@ -49,122 +38,39 @@ class MediaVolumeCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Track Info Row
+          // Track Info Row: Album Art + Live Media Title
           Row(
             children: [
-              // Album Art Thumbnail / Fallback
               Container(
-                width: isLandscape ? 56 : 46,
-                height: isLandscape ? 56 : 46,
+                width: isLandscape ? 44 : 38,
+                height: isLandscape ? 44 : 38,
                 decoration: BoxDecoration(
                   color: TonalTheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.music_note,
                   color: TonalTheme.primaryContainer,
-                  size: 24,
+                  size: 20,
                 ),
               ),
-              const SizedBox(width: 12),
-
-              // Title, Artist, Source Badge
+              const SizedBox(width: 10),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      media.title,
-                      style: const TextStyle(
-                        color: TonalTheme.onSurface,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            media.artist,
-                            style: const TextStyle(
-                              color: TonalTheme.onSurfaceVariant,
-                              fontSize: 12,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: TonalTheme.surfaceContainerHigh,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            media.source,
-                            style: const TextStyle(
-                              color: TonalTheme.secondary,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                child: Text(
+                  media.title.isNotEmpty ? media.title : 'No media playing',
+                  style: const TextStyle(
+                    color: TonalTheme.onSurface,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
 
           const SizedBox(height: 10),
-
-          // Progress Scrubber Bar + Timers
-          Column(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: SizedBox(
-                  height: 4,
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    backgroundColor: TonalTheme.surfaceContainerHighest,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      TonalTheme.primaryContainer,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    _formatDuration(media.position),
-                    style: const TextStyle(
-                      color: TonalTheme.outline,
-                      fontSize: 10,
-                      fontFeatures: TonalTheme.tabularFigures,
-                    ),
-                  ),
-                  Text(
-                    _formatDuration(media.duration),
-                    style: const TextStyle(
-                      color: TonalTheme.outline,
-                      fontSize: 10,
-                      fontFeatures: TonalTheme.tabularFigures,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
 
           // Bottom Controls: Transport Buttons + Volume Stepper Pill
           LayoutBuilder(
@@ -191,7 +97,7 @@ class MediaVolumeCard extends StatelessWidget {
                         child: Icon(
                           media.isPlaying ? Icons.pause : Icons.play_arrow,
                           color: TonalTheme.onPrimaryContainer,
-                          size: 22,
+                          size: 20,
                         ),
                       ),
                     ),

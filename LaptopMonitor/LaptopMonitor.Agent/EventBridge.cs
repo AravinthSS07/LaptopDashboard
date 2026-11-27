@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using NAudio.CoreAudioApi;
 using Windows.Devices.Power;
+using Windows.Media.Control;
 using Windows.System.Power;
 using Windows.UI.Notifications;
 using Windows.UI.Notifications.Management;
@@ -31,15 +32,26 @@ namespace LaptopMonitor.Agent
         [property: JsonPropertyName("body")] string Body
     );
 
+    public record MediaPacket(
+        [property: JsonPropertyName("type")] string Type,
+        [property: JsonPropertyName("title")] string Title,
+        [property: JsonPropertyName("isPlaying")] bool IsPlaying
+    );
+
     public sealed class EventBridge : IDisposable
     {
         public event Action<BatteryPacket>? OnBatteryChanged;
         public event Action<VolumePacket>? OnVolumeChanged;
         public event Action<NotificationPacket>? OnNotificationReceived;
+        public event Action<MediaPacket>? OnMediaChanged;
 
         private MMDeviceEnumerator? _deviceEnumerator;
         private MMDevice? _audioDevice;
         private UserNotificationListener? _notificationListener;
+        private GlobalSystemMediaTransportControlsSessionManager? _mediaManager;
+        private GlobalSystemMediaTransportControlsSession? _currentSession;
+        private string _currentTitle = string.Empty;
+        private bool _currentIsPlaying = false;
         private bool _disposed;
 
         public EventBridge()
@@ -47,6 +59,7 @@ namespace LaptopMonitor.Agent
             InitAudio();
             InitBattery();
             _ = InitNotificationsAsync();
+            _ = InitMediaAsync();
         }
 
         private void InitAudio()
@@ -210,6 +223,106 @@ namespace LaptopMonitor.Agent
             catch { }
         }
 
+        private async Task InitMediaAsync()
+        {
+            try
+            {
+                _mediaManager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+                if (_mediaManager != null)
+                {
+                    _mediaManager.CurrentSessionChanged += OnMediaCurrentSessionChanged;
+                    await RefreshMediaSessionAsync();
+                }
+            }
+            catch { }
+        }
+
+        private void OnMediaCurrentSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, CurrentSessionChangedEventArgs args)
+        {
+            _ = RefreshMediaSessionAsync();
+        }
+
+        private async Task RefreshMediaSessionAsync()
+        {
+            try
+            {
+                if (_currentSession != null)
+                {
+                    _currentSession.MediaPropertiesChanged -= OnMediaPropertiesChanged;
+                    _currentSession.PlaybackInfoChanged -= OnPlaybackInfoChanged;
+                }
+
+                _currentSession = _mediaManager?.GetCurrentSession();
+                if (_currentSession != null)
+                {
+                    _currentSession.MediaPropertiesChanged += OnMediaPropertiesChanged;
+                    _currentSession.PlaybackInfoChanged += OnPlaybackInfoChanged;
+                    await UpdateMediaStateAsync();
+                }
+                else
+                {
+                    _currentTitle = string.Empty;
+                    _currentIsPlaying = false;
+                    OnMediaChanged?.Invoke(new MediaPacket("media", string.Empty, false));
+                }
+            }
+            catch { }
+        }
+
+        private void OnMediaPropertiesChanged(GlobalSystemMediaTransportControlsSession sender, MediaPropertiesChangedEventArgs args)
+        {
+            _ = UpdateMediaStateAsync();
+        }
+
+        private void OnPlaybackInfoChanged(GlobalSystemMediaTransportControlsSession sender, PlaybackInfoChangedEventArgs args)
+        {
+            _ = UpdateMediaStateAsync();
+        }
+
+        private async Task UpdateMediaStateAsync()
+        {
+            try
+            {
+                if (_currentSession == null) return;
+                var props = await _currentSession.TryGetMediaPropertiesAsync();
+                var playbackInfo = _currentSession.GetPlaybackInfo();
+
+                _currentTitle = props?.Title ?? string.Empty;
+                _currentIsPlaying = playbackInfo?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+
+                OnMediaChanged?.Invoke(new MediaPacket("media", _currentTitle, _currentIsPlaying));
+            }
+            catch { }
+        }
+
+        public MediaPacket GetMediaSnapshot()
+        {
+            return new MediaPacket("media", _currentTitle, _currentIsPlaying);
+        }
+
+        public async Task SendMediaControlAsync(string action)
+        {
+            try
+            {
+                var session = _mediaManager?.GetCurrentSession();
+                if (session == null) return;
+
+                switch (action.ToLowerInvariant())
+                {
+                    case "play_pause":
+                        await session.TryTogglePlayPauseAsync();
+                        break;
+                    case "next":
+                        await session.TrySkipNextAsync();
+                        break;
+                    case "prev":
+                        await session.TrySkipPreviousAsync();
+                        break;
+                }
+            }
+            catch { }
+        }
+
         public void Dispose()
         {
             if (_disposed) return;
@@ -235,6 +348,20 @@ namespace LaptopMonitor.Agent
                 if (_notificationListener != null)
                 {
                     _notificationListener.NotificationChanged -= OnNotificationChanged;
+                }
+            }
+            catch { }
+
+            try
+            {
+                if (_mediaManager != null)
+                {
+                    _mediaManager.CurrentSessionChanged -= OnMediaCurrentSessionChanged;
+                }
+                if (_currentSession != null)
+                {
+                    _currentSession.MediaPropertiesChanged -= OnMediaPropertiesChanged;
+                    _currentSession.PlaybackInfoChanged -= OnPlaybackInfoChanged;
                 }
             }
             catch { }

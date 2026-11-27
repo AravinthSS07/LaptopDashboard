@@ -47,6 +47,9 @@ void main() {
     expect(find.text('PHONE BATTERY'), findsOneWidget);
     expect(find.text('Notifications'), findsOneWidget);
     expect(find.text('No new notifications'), findsOneWidget);
+    expect(find.text('No media playing'), findsOneWidget);
+    expect(find.text('Spotify Host'), findsNothing);
+    expect(find.text('Starboy (feat. Daft Punk)'), findsNothing);
   });
 
   testWidgets('Portrait Layout with active notifications on compact height (no RenderFlex overflow)',
