@@ -10,8 +10,7 @@ namespace LaptopMonitor.Agent
         {
             EfficiencyMode.Enable();
             ApplicationConfiguration.Initialize();
-            // Headless execution: Application.Run() without a Form
-            Application.Run();
+            Application.Run(new TrayApplicationContext());
         }
     }
 }
