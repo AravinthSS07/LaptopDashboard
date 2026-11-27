@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:androidapp/main.dart';
+import 'package:androidapp/models/notification_model.dart';
 import 'package:androidapp/services/bonsoir_discovery_service.dart';
 import 'package:androidapp/services/local_battery_service.dart';
 import 'package:androidapp/services/notification_service.dart';
@@ -46,6 +47,43 @@ void main() {
     expect(find.text('PHONE BATTERY'), findsOneWidget);
     expect(find.text('Notifications'), findsOneWidget);
     expect(find.text('No new notifications'), findsOneWidget);
+  });
+
+  testWidgets('Portrait Layout with active notifications on compact height (no RenderFlex overflow)',
+      (WidgetTester tester) async {
+    // 576dp height - previously triggered the 33px overflow
+    tester.view.physicalSize = const Size(1080, 576 * 2.75);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    final storage = await StorageService.init();
+    final discovery = BonsoirDiscoveryService();
+    final localBattery = LocalBatteryService();
+    final notifications = NotificationService();
+    final ws = WebSocketClientService();
+
+    final appState = AppState(
+      storageService: storage,
+      discoveryService: discovery,
+      localBatteryService: localBattery,
+      notificationService: notifications,
+      wsService: ws,
+    );
+
+    appState.notifications.add(NotificationModel(
+      id: 1,
+      app: 'Microsoft Visual Studio Code Insider',
+      title: 'Build finished with 0 errors',
+      body: 'Compilation completed successfully in 1.2s across all workspace targets.',
+      timestamp: DateTime.now(),
+    ));
+
+    await tester.pumpWidget(LaptopMonitorApp(appState: appState));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('Clear All'), findsOneWidget);
+    expect(find.text('Build finished with 0 errors'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Landscape Layout renders 3-column desk dock split',
