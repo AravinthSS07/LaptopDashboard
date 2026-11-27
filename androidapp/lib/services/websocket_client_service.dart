@@ -23,6 +23,8 @@ class WebSocketClientService {
   final ValueNotifier<ConnectionStatus> statusNotifier =
       ValueNotifier(ConnectionStatus.disconnected);
 
+  final ValueNotifier<String?> errorNotifier = ValueNotifier(null);
+
   final StreamController<Map<String, dynamic>> _inboundController =
       StreamController<Map<String, dynamic>>.broadcast();
 
@@ -37,6 +39,7 @@ class WebSocketClientService {
     _host = host;
     _port = port;
     _pin = pin;
+    errorNotifier.value = null;
 
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
@@ -52,13 +55,20 @@ class WebSocketClientService {
     statusNotifier.value = ConnectionStatus.connecting;
 
     try {
-      final uri = Uri.parse('ws://$_host:$_port/?pin=$_pin');
+      final uri = Uri(
+        scheme: 'ws',
+        host: _host,
+        port: _port,
+        path: '/',
+        queryParameters: {'pin': _pin!},
+      );
       _channel = WebSocketChannel.connect(uri);
 
       _subscription = _channel!.stream.listen(
         (data) {
           if (statusNotifier.value != ConnectionStatus.connected) {
             statusNotifier.value = ConnectionStatus.connected;
+            errorNotifier.value = null;
             // Send initial mode on connection
             setMode(_currentMode);
           }
@@ -74,7 +84,14 @@ class WebSocketClientService {
         },
         onError: (error) {
           debugPrint('WebSocket error: $error');
-          _handleDisconnect();
+          final errorStr = error.toString().toLowerCase();
+          final isAuth = errorStr.contains('401') || errorStr.contains('unauthorized');
+          if (isAuth) {
+            errorNotifier.value = 'Invalid PIN. Please check the PIN on your laptop.';
+          } else {
+            errorNotifier.value = 'Connection failed: $error';
+          }
+          _handleDisconnect(authFailed: isAuth);
         },
         onDone: () {
           debugPrint('WebSocket closed');
@@ -83,16 +100,17 @@ class WebSocketClientService {
       );
     } catch (e) {
       debugPrint('WebSocket connection attempt failed: $e');
+      errorNotifier.value = 'Connection attempt failed: $e';
       _handleDisconnect();
     }
   }
 
-  void _handleDisconnect() {
+  void _handleDisconnect({bool authFailed = false}) {
     _subscription?.cancel();
     _subscription = null;
     statusNotifier.value = ConnectionStatus.disconnected;
 
-    if (!_manualDisconnect && _host != null && _pin != null) {
+    if (!authFailed && !_manualDisconnect && _host != null && _pin != null) {
       _reconnectTimer?.cancel();
       _reconnectTimer = Timer(const Duration(seconds: 3), () {
         if (!_manualDisconnect && statusNotifier.value == ConnectionStatus.disconnected) {
@@ -143,6 +161,7 @@ class WebSocketClientService {
   void dispose() {
     disconnect();
     statusNotifier.dispose();
+    errorNotifier.dispose();
     _inboundController.close();
   }
 }
