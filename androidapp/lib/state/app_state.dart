@@ -9,6 +9,7 @@ import '../models/volume_model.dart';
 import '../services/bonsoir_discovery_service.dart';
 import '../services/local_battery_service.dart';
 import '../services/notification_service.dart';
+import '../services/screen_service.dart';
 import '../services/storage_service.dart';
 import '../services/websocket_client_service.dart';
 
@@ -36,13 +37,13 @@ class AppState extends ChangeNotifier {
   VolumeModel volume = const VolumeModel(level: 65, muted: false);
   final List<NotificationModel> notifications = [];
   MediaModel media = const MediaModel(
-    title: 'Starboy (feat. Daft Punk)',
-    artist: 'The Weeknd',
-    album: 'Starboy',
-    source: 'Spotify Host',
-    isPlaying: true,
-    position: Duration(minutes: 1, seconds: 24),
-    duration: Duration(minutes: 3, seconds: 50),
+    title: 'No media playing',
+    artist: '',
+    album: '',
+    source: '',
+    isPlaying: false,
+    position: Duration.zero,
+    duration: Duration.zero,
   );
 
   AppState({
@@ -73,6 +74,7 @@ class AppState extends ChangeNotifier {
     // Listen to WS connection status
     wsService.statusNotifier.addListener(() {
       connectionStatus = wsService.statusNotifier.value;
+      ScreenService.setKeepScreenOn(connectionStatus == ConnectionStatus.connected);
       notifyListeners();
     });
 
@@ -118,12 +120,10 @@ class AppState extends ChangeNotifier {
         break;
 
       case 'media':
+        final title = (json['title'] as String?)?.trim();
         media = media.copyWith(
-          title: json['title'] as String?,
-          artist: json['artist'] as String?,
-          album: json['album'] as String?,
-          source: json['source'] as String?,
-          isPlaying: json['isPlaying'] as bool?,
+          title: (title != null && title.isNotEmpty) ? title : 'No media playing',
+          isPlaying: json['isPlaying'] as bool? ?? false,
         );
         notifyListeners();
         break;
@@ -196,6 +196,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    ScreenService.setKeepScreenOn(false);
     _wsStreamSubscription?.cancel();
     super.dispose();
   }
