@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'services/bonsoir_discovery_service.dart';
 import 'services/local_battery_service.dart';
@@ -12,6 +13,9 @@ import 'ui/layouts/portrait_layout.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Hide system status bar for a clean, full-screen dashboard experience
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
   final storageService = await StorageService.init();
   final discoveryService = BonsoirDiscoveryService();
@@ -49,6 +53,7 @@ class _LaptopMonitorAppState extends State<LaptopMonitorApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 
   @override
@@ -60,6 +65,9 @@ class _LaptopMonitorAppState extends State<LaptopMonitorApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     widget.appState.handleLifecycleChange(state);
+    if (state == AppLifecycleState.resumed) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    }
   }
 
   @override
