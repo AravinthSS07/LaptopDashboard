@@ -22,7 +22,7 @@ class NotificationsCard extends StatelessWidget {
         color: TonalTheme.surfaceContainer,
         borderRadius: BorderRadius.circular(TonalTheme.radiusContainer),
       ),
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -83,7 +83,7 @@ class NotificationsCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
 
           // Scrollable List or Empty State
           Expanded(
@@ -110,6 +110,7 @@ class NotificationsCard extends StatelessWidget {
                     ),
                   )
                 : ListView.separated(
+                    padding: EdgeInsets.zero,
                     itemCount: notifications.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
@@ -150,14 +151,19 @@ class NotificationsCard extends StatelessWidget {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        item.app,
-                                        style: const TextStyle(
-                                          color: TonalTheme.primaryContainer,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
+                                      Expanded(
+                                        child: Text(
+                                          item.app,
+                                          style: const TextStyle(
+                                            color: TonalTheme.primaryContainer,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
+                                      const SizedBox(width: 8),
                                       Text(
                                         item.relativeTime,
                                         style: const TextStyle(

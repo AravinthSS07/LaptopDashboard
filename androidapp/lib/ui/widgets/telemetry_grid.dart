@@ -98,7 +98,10 @@ class _MetricCard extends StatelessWidget {
     final double barHeight = isLandscape ? 6.0 : 4.0;
 
     return Container(
-      padding: EdgeInsets.all(isLandscape ? 16.0 : 12.0),
+      padding: EdgeInsets.symmetric(
+        horizontal: isLandscape ? 16.0 : 10.0,
+        vertical: isLandscape ? 16.0 : 8.0,
+      ),
       decoration: BoxDecoration(
         color: TonalTheme.surfaceContainer,
         borderRadius: BorderRadius.circular(TonalTheme.radiusMetricCard),
