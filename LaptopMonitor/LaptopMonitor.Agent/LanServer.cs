@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
@@ -19,7 +22,7 @@ namespace LaptopMonitor.Agent
         private readonly HardwareSampler _hardwareSampler;
         private readonly ConcurrentDictionary<string, ClientSession> _clients = new();
 
-        private HttpListener? _httpListener;
+        private TcpListener? _tcpListener;
         private MdnsAdvertiser? _mdnsAdvertiser;
         private CancellationTokenSource? _serverCts;
         private CancellationTokenSource? _telemetryCts;
@@ -45,17 +48,20 @@ namespace LaptopMonitor.Agent
         {
             public string Id { get; } = Guid.NewGuid().ToString("N");
             public WebSocket Socket { get; }
+            public TcpClient TcpClient { get; }
             public string Mode { get; set; } = "notif_only";
             public SemaphoreSlim SendLock { get; } = new(1, 1);
 
-            public ClientSession(WebSocket socket)
+            public ClientSession(WebSocket socket, TcpClient tcpClient)
             {
                 Socket = socket;
+                TcpClient = tcpClient;
             }
 
             public void Dispose()
             {
                 try { Socket.Dispose(); } catch { }
+                try { TcpClient.Dispose(); } catch { }
                 try { SendLock.Dispose(); } catch { }
             }
         }
@@ -86,7 +92,7 @@ namespace LaptopMonitor.Agent
                 }
             }
 
-            if (_httpListener == null || _port == -1)
+            if (_tcpListener == null || _port == -1)
             {
                 return false;
             }
@@ -98,41 +104,27 @@ namespace LaptopMonitor.Agent
 
         private bool TryStartListener(int port)
         {
-            // 1. Try wildcard plus
-            if (TryBindPrefix($"http://+:{port}/", port)) return true;
-
-            // 2. Try wildcard star
-            if (TryBindPrefix($"http://*:{port}/", port)) return true;
-
-            // 3. Fallback to localhost and local IPs
             try
             {
-                var listener = new HttpListener();
-                listener.Prefixes.Add($"http://localhost:{port}/");
-                listener.Prefixes.Add($"http://127.0.0.1:{port}/");
+                var listener = new TcpListener(IPAddress.IPv6Any, port);
+                listener.Server.DualMode = true;
                 listener.Start();
-                _httpListener = listener;
+                _tcpListener = listener;
                 return true;
             }
             catch
             {
-                return false;
-            }
-        }
-
-        private bool TryBindPrefix(string prefix, int port)
-        {
-            try
-            {
-                var listener = new HttpListener();
-                listener.Prefixes.Add(prefix);
-                listener.Start();
-                _httpListener = listener;
-                return true;
-            }
-            catch
-            {
-                return false;
+                try
+                {
+                    var listener = new TcpListener(IPAddress.Any, port);
+                    listener.Start();
+                    _tcpListener = listener;
+                    return true;
+                }
+                catch
+                {
+                    return false;
+                }
             }
         }
 
@@ -140,7 +132,14 @@ namespace LaptopMonitor.Agent
         {
             try
             {
-                var profile = new ServiceProfile(Environment.MachineName, "_laptopmon._tcp", (ushort)_port);
+                string? localIp = GetLocalIpAddress();
+                var properties = new Dictionary<string, string>();
+                if (!string.IsNullOrEmpty(localIp))
+                {
+                    properties["ip"] = localIp;
+                }
+
+                var profile = new ServiceProfile(Environment.MachineName, "_laptopmon._tcp", (ushort)_port, properties);
                 _mdnsAdvertiser = new MdnsAdvertiser(profile);
                 _mdnsAdvertiser.Start();
             }
@@ -150,20 +149,53 @@ namespace LaptopMonitor.Agent
             }
         }
 
+        public static string? GetLocalIpAddress()
+        {
+            try
+            {
+                using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, 0);
+                socket.Connect("8.8.8.8", 65530);
+                if (socket.LocalEndPoint is IPEndPoint ep)
+                {
+                    return ep.Address.ToString();
+                }
+            }
+            catch { }
+
+            try
+            {
+                var host = Dns.GetHostEntry(Dns.GetHostName());
+                foreach (var ip in host.AddressList)
+                {
+                    if (ip.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(ip))
+                    {
+                        return ip.ToString();
+                    }
+                }
+            }
+            catch { }
+
+            return null;
+        }
+
         private async Task AcceptConnectionsLoopAsync(CancellationToken ct)
         {
-            while (!ct.IsCancellationRequested && _httpListener != null && _httpListener.IsListening)
+            while (!ct.IsCancellationRequested && _tcpListener != null)
             {
                 try
                 {
-                    var context = await _httpListener.GetContextAsync();
-                    _ = ProcessHttpContextAsync(context, ct);
+                    var tcpClient = await _tcpListener.AcceptTcpClientAsync(ct);
+                    _ = ProcessTcpClientAsync(tcpClient, ct);
                 }
-                catch (HttpListenerException) when (ct.IsCancellationRequested)
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
                     break;
                 }
                 catch (ObjectDisposedException)
+                {
+                    break;
+                }
+                catch (SocketException) when (ct.IsCancellationRequested)
                 {
                     break;
                 }
@@ -174,28 +206,115 @@ namespace LaptopMonitor.Agent
             }
         }
 
-        private async Task ProcessHttpContextAsync(HttpListenerContext context, CancellationToken ct)
+        private async Task ProcessTcpClientAsync(TcpClient tcpClient, CancellationToken ct)
         {
+            NetworkStream? stream = null;
             try
             {
-                if (!context.Request.IsWebSocketRequest)
+                stream = tcpClient.GetStream();
+
+                // Read HTTP request headers up to CRLFCRLF
+                byte[] buffer = new byte[4096];
+                int totalRead = 0;
+                while (totalRead < buffer.Length)
                 {
-                    context.Response.StatusCode = 400;
-                    context.Response.Close();
+                    int read = await stream.ReadAsync(buffer.AsMemory(totalRead, 1), ct);
+                    if (read == 0)
+                    {
+                        tcpClient.Close();
+                        return;
+                    }
+                    totalRead += read;
+
+                    if (totalRead >= 4 &&
+                        buffer[totalRead - 4] == '\r' &&
+                        buffer[totalRead - 3] == '\n' &&
+                        buffer[totalRead - 2] == '\r' &&
+                        buffer[totalRead - 1] == '\n')
+                    {
+                        break;
+                    }
+                }
+
+                string headerText = Encoding.ASCII.GetString(buffer, 0, totalRead);
+                var lines = headerText.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+                if (lines.Length == 0)
+                {
+                    tcpClient.Close();
                     return;
                 }
 
-                string? pin = context.Request.QueryString["pin"];
+                var requestLineParts = lines[0].Split(' ');
+                if (requestLineParts.Length < 2 || requestLineParts[0] != "GET")
+                {
+                    await SendHttpErrorResponseAsync(stream, 400, "Bad Request", ct);
+                    tcpClient.Close();
+                    return;
+                }
+
+                string uriString = requestLineParts[1];
+                int queryIdx = uriString.IndexOf('?');
+                string query = queryIdx >= 0 ? uriString.Substring(queryIdx + 1) : string.Empty;
+                string? pin = null;
+
+                foreach (var pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var kv = pair.Split('=', 2);
+                    if (kv.Length == 2 && string.Equals(kv[0], "pin", StringComparison.OrdinalIgnoreCase))
+                    {
+                        pin = Uri.UnescapeDataString(kv[1]);
+                        break;
+                    }
+                }
+
                 if (string.IsNullOrWhiteSpace(pin) || pin != _pin)
                 {
-                    context.Response.StatusCode = 401;
-                    context.Response.StatusDescription = "Unauthorized - Invalid Pairing PIN";
-                    context.Response.Close();
+                    await SendHttpErrorResponseAsync(stream, 401, "Unauthorized - Invalid Pairing PIN", ct);
+                    tcpClient.Close();
                     return;
                 }
 
-                var wsContext = await context.AcceptWebSocketAsync(subProtocol: null);
-                var client = new ClientSession(wsContext.WebSocket);
+                string? secKey = null;
+                bool isUpgrade = false;
+
+                for (int i = 1; i < lines.Length; i++)
+                {
+                    int colonIdx = lines[i].IndexOf(':');
+                    if (colonIdx > 0)
+                    {
+                        string headerName = lines[i].Substring(0, colonIdx).Trim();
+                        string headerValue = lines[i].Substring(colonIdx + 1).Trim();
+
+                        if (string.Equals(headerName, "Sec-WebSocket-Key", StringComparison.OrdinalIgnoreCase))
+                        {
+                            secKey = headerValue;
+                        }
+                        else if (string.Equals(headerName, "Upgrade", StringComparison.OrdinalIgnoreCase) &&
+                                 string.Equals(headerValue, "websocket", StringComparison.OrdinalIgnoreCase))
+                        {
+                            isUpgrade = true;
+                        }
+                    }
+                }
+
+                if (!isUpgrade || string.IsNullOrEmpty(secKey))
+                {
+                    await SendHttpErrorResponseAsync(stream, 400, "Bad Request - Not a WebSocket Upgrade", ct);
+                    tcpClient.Close();
+                    return;
+                }
+
+                // WebSocket handshake response
+                string acceptHash = Convert.ToBase64String(SHA1.HashData(Encoding.UTF8.GetBytes(secKey + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
+                string response = "HTTP/1.1 101 Switching Protocols\r\n" +
+                                  "Upgrade: websocket\r\n" +
+                                  "Connection: Upgrade\r\n" +
+                                  $"Sec-WebSocket-Accept: {acceptHash}\r\n\r\n";
+                byte[] responseBytes = Encoding.ASCII.GetBytes(response);
+                await stream.WriteAsync(responseBytes, ct);
+
+                var webSocket = WebSocket.CreateFromStream(stream, isServer: true, subProtocol: null, keepAliveInterval: TimeSpan.FromSeconds(30));
+                var client = new ClientSession(webSocket, tcpClient);
                 _clients[client.Id] = client;
                 OnClientsChanged?.Invoke();
 
@@ -211,11 +330,29 @@ namespace LaptopMonitor.Agent
             {
                 try
                 {
-                    context.Response.StatusCode = 500;
-                    context.Response.Close();
+                    if (stream != null)
+                    {
+                        await SendHttpErrorResponseAsync(stream, 500, "Internal Server Error", ct);
+                    }
                 }
                 catch { }
+
+                try { tcpClient.Close(); } catch { }
             }
+        }
+
+        private static async Task SendHttpErrorResponseAsync(Stream stream, int statusCode, string statusDescription, CancellationToken ct)
+        {
+            try
+            {
+                string response = $"HTTP/1.1 {statusCode} {statusDescription}\r\n" +
+                                  "Content-Length: 0\r\n" +
+                                  "Connection: close\r\n\r\n";
+                byte[] bytes = Encoding.ASCII.GetBytes(response);
+                await stream.WriteAsync(bytes, ct);
+                await stream.FlushAsync(ct);
+            }
+            catch { }
         }
 
         private async Task ReceiveClientMessagesAsync(ClientSession client, CancellationToken ct)
@@ -456,8 +593,7 @@ namespace LaptopMonitor.Agent
             }
             _clients.Clear();
 
-            try { _httpListener?.Stop(); } catch { }
-            try { _httpListener?.Close(); } catch { }
+            try { _tcpListener?.Stop(); } catch { }
         }
     }
 }

@@ -128,6 +128,38 @@ class _PairingSheetState extends State<PairingSheet> {
               const SizedBox(height: 16),
             ],
 
+            ValueListenableBuilder<String?>(
+              valueListenable: widget.appState.wsService.errorNotifier,
+              builder: (context, errorMsg, child) {
+                if (errorMsg == null) return const SizedBox.shrink();
+                final scheme = Theme.of(context).colorScheme;
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: scheme.errorContainer,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.error_outline, color: scheme.onErrorContainer, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          errorMsg,
+                          style: TextStyle(
+                            color: scheme.onErrorContainer,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+
             // Discovered Hosts List
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -236,12 +268,20 @@ class _PairingSheetState extends State<PairingSheet> {
                             onPressed: () {
                               _ipController.text = host.host;
                               _portController.text = host.port.toString();
-                              if (_pinController.text.trim().length >= 4) {
+                              final pin = _pinController.text.trim();
+                              if (pin.length >= 4) {
                                 _connect(
                                   host.host,
                                   host.port,
-                                  _pinController.text.trim(),
+                                  pin,
                                   host.name,
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please enter the 6-digit PIN from your laptop tray icon first.'),
+                                    duration: Duration(seconds: 3),
+                                  ),
                                 );
                               }
                             },

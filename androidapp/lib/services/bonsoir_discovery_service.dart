@@ -44,7 +44,13 @@ class BonsoirDiscoveryService {
       _subscription = _discovery!.eventStream?.listen((event) {
         if (event.type == BonsoirDiscoveryEventType.discoveryServiceResolved && event.service != null) {
           final service = event.service!;
-          final hostAddress = service.attributes['ip'] ?? service.name;
+          String? resolvedHost;
+          if (service is ResolvedBonsoirService) {
+            resolvedHost = service.host;
+          }
+          final hostAddress = service.attributes['ip'] ??
+              resolvedHost?.split('%').first ??
+              service.name;
           final host = DiscoveredHost(
             name: service.name,
             host: hostAddress,
