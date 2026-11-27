@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "dgSpecHash": "FciI98mzW0g=",
+  "success": true,
+  "projectFilePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\aravi\\.nuget\\packages\\haukcode.mdns\\1.1.24\\haukcode.mdns.1.1.24.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\microsoft.bcl.numerics\\9.0.0\\microsoft.bcl.numerics.9.0.0.nupkg.sha512",
+    "D:\\Softwares\\Visual Studio\\Downloads\\NuGetPackages\\microsoft.windows.sdk.buildtools\\10.0.26100.7705\\microsoft.windows.sdk.buildtools.10.0.26100.7705.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio\\3.3.0\\naudio.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio.core\\3.3.0\\naudio.core.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio.midi\\3.3.0\\naudio.midi.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio.wasapi\\3.3.0\\naudio.wasapi.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio.winmm\\3.3.0\\naudio.winmm.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.buffers\\4.5.1\\system.buffers.4.5.1.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.diagnostics.performancecounter\\11.0.0\\system.diagnostics.performancecounter.11.0.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.memory\\4.5.5\\system.memory.4.5.5.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.numerics.tensors\\9.0.0\\system.numerics.tensors.9.0.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.runtime.compilerservices.unsafe\\4.5.3\\system.runtime.compilerservices.unsafe.4.5.3.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "message": "Package 'Haukcode.Mdns 1.1.24' was restored using '.NETCoreApp,Version=v3.1, .NETCoreApp,Version=v3.0, .NETCoreApp,Version=v2.0, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1, net11.0-windows10.0.28000' instead of the project target framework 'UAP,Version=v10.0.14393'. This package may not be fully compatible with your project.",
+      "projectPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "libraryId": "Haukcode.Mdns",
+      "targetGraphs": [
+        "net451"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "message": "Package 'Microsoft.Bcl.Numerics 9.0.0' was restored using '.NETCoreApp,Version=v3.1, .NETCoreApp,Version=v3.0, .NETCoreApp,Version=v2.0, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1, net11.0-windows10.0.28000' instead of the project target framework 'UAP,Version=v10.0.14393'. This package may not be fully compatible with your project.",
+      "projectPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "libraryId": "Microsoft.Bcl.Numerics",
+      "targetGraphs": [
+        "net451"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "message": "Package 'NAudio 3.3.0' was restored using '.NETCoreApp,Version=v3.1, .NETCoreApp,Version=v3.0, .NETCoreApp,Version=v2.0, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1, net11.0-windows10.0.28000' instead of the project target framework 'UAP,Version=v10.0.14393'. This package may not be fully compatible with your project.",
+      "projectPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "libraryId": "NAudio",
+      "targetGraphs": [
+        "net451"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "message": "Package 'NAudio.Core 3.3.0' was restored using '.NETCoreApp,Version=v3.1, .NETCoreApp,Version=v3.0, .NETCoreApp,Version=v2.0, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1, net11.0-windows10.0.28000' instead of the project target framework 'UAP,Version=v10.0.14393'. This package may not be fully compatible with your project.",
+      "projectPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "libraryId": "NAudio.Core",
+      "targetGraphs": [
+        "net451"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "message": "Package 'NAudio.Midi 3.3.0' was restored using '.NETCoreApp,Version=v3.1, .NETCoreApp,Version=v3.0, .NETCoreApp,Version=v2.0, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1, net11.0-windows10.0.28000' instead of the project target framework 'UAP,Version=v10.0.14393'. This package may not be fully compatible with your project.",
+      "projectPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "libraryId": "NAudio.Midi",
+      "targetGraphs": [
+        "net451"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "message": "Package 'NAudio.Wasapi 3.3.0' was restored using '.NETCoreApp,Version=v3.1, .NETCoreApp,Version=v3.0, .NETCoreApp,Version=v2.0, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1, net11.0-windows10.0.28000' instead of the project target framework 'UAP,Version=v10.0.14393'. This package may not be fully compatible with your project.",
+      "projectPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "libraryId": "NAudio.Wasapi",
+      "targetGraphs": [
+        "net451"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "message": "Package 'NAudio.WinMM 3.3.0' was restored using '.NETCoreApp,Version=v3.1, .NETCoreApp,Version=v3.0, .NETCoreApp,Version=v2.0, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1, net11.0-windows10.0.28000' instead of the project target framework 'UAP,Version=v10.0.14393'. This package may not be fully compatible with your project.",
+      "projectPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "libraryId": "NAudio.WinMM",
+      "targetGraphs": [
+        "net451"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "message": "Package 'System.Diagnostics.PerformanceCounter 11.0.0' was restored using '.NETCoreApp,Version=v3.1, .NETCoreApp,Version=v3.0, .NETCoreApp,Version=v2.0, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1, net11.0-windows10.0.28000' instead of the project target framework 'UAP,Version=v10.0.14393'. This package may not be fully compatible with your project.",
+      "projectPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "libraryId": "System.Diagnostics.PerformanceCounter",
+      "targetGraphs": [
+        "net451"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "message": "Package 'System.Numerics.Tensors 9.0.0' was restored using '.NETCoreApp,Version=v3.1, .NETCoreApp,Version=v3.0, .NETCoreApp,Version=v2.0, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1, net11.0-windows10.0.28000' instead of the project target framework 'UAP,Version=v10.0.14393'. This package may not be fully compatible with your project.",
+      "projectPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Package\\LaptopMonitor.Package.wapproj",
+      "libraryId": "System.Numerics.Tensors",
+      "targetGraphs": [
+        "net451"
+      ]
+    }
+  ]
+}

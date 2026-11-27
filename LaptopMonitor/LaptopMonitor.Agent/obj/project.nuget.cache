@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "dgSpecHash": "lD4maRSM0XQ=",
+  "success": true,
+  "projectFilePath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Agent\\LaptopMonitor.Agent.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\aravi\\.nuget\\packages\\haukcode.mdns\\1.1.24\\haukcode.mdns.1.1.24.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio\\3.3.0\\naudio.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio.core\\3.3.0\\naudio.core.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio.midi\\3.3.0\\naudio.midi.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio.wasapi\\3.3.0\\naudio.wasapi.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\naudio.winmm\\3.3.0\\naudio.winmm.3.3.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.configuration.configurationmanager\\11.0.0\\system.configuration.configurationmanager.11.0.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.diagnostics.eventlog\\11.0.0\\system.diagnostics.eventlog.11.0.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.diagnostics.performancecounter\\11.0.0\\system.diagnostics.performancecounter.11.0.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.numerics.tensors\\9.0.0\\system.numerics.tensors.9.0.0.nupkg.sha512",
+    "C:\\Users\\aravi\\.nuget\\packages\\system.security.cryptography.protecteddata\\11.0.0\\system.security.cryptography.protecteddata.11.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

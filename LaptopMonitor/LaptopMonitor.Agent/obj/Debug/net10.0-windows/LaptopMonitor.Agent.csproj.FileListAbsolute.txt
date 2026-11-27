@@ -1,0 +1,5 @@
+D:\Programming Projects\C#\LaptopDash\LaptopMonitor\LaptopMonitor.Agent\obj\Debug\net10.0-windows\LaptopMonitor.Agent.GeneratedMSBuildEditorConfig.editorconfig
+D:\Programming Projects\C#\LaptopDash\LaptopMonitor\LaptopMonitor.Agent\obj\Debug\net10.0-windows\LaptopMonitor.Agent.AssemblyInfoInputs.cache
+D:\Programming Projects\C#\LaptopDash\LaptopMonitor\LaptopMonitor.Agent\obj\Debug\net10.0-windows\LaptopMonitor.Agent.AssemblyInfo.cs
+D:\Programming Projects\C#\LaptopDash\LaptopMonitor\LaptopMonitor.Agent\obj\Debug\net10.0-windows\LaptopMonitor.Agent.csproj.CoreCompileInputs.cache
+D:\Programming Projects\C#\LaptopDash\LaptopMonitor\LaptopMonitor.Agent\obj\Debug\net10.0-windows\LaptopMonitor.Agent.csproj.AssemblyReference.cache

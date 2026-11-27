@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{ACD5362E-0B0C-4F5A-A118-3C94399C0060}|LaptopMonitor.Agent\\LaptopMonitor.Agent.csproj|d:\\programming projects\\c#\\laptopdash\\laptopmonitor\\laptopmonitor.agent\\laptopmonitor.agent.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{ACD5362E-0B0C-4F5A-A118-3C94399C0060}|LaptopMonitor.Agent\\LaptopMonitor.Agent.csproj|solutionrelative:laptopmonitor.agent\\laptopmonitor.agent.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "LaptopMonitor.Agent",
+              "DocumentMoniker": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Agent\\LaptopMonitor.Agent.csproj",
+              "RelativeDocumentMoniker": "LaptopMonitor.Agent\\LaptopMonitor.Agent.csproj",
+              "ToolTip": "D:\\Programming Projects\\C#\\LaptopDash\\LaptopMonitor\\LaptopMonitor.Agent\\LaptopMonitor.Agent.csproj",
+              "RelativeToolTip": "LaptopMonitor.Agent\\LaptopMonitor.Agent.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-11-27T11:57:16.772Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
