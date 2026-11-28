@@ -1,4 +1,4 @@
-# LaptopDashboard 💻📱
+# LaptopDashboard
 
 > An ultra-low-overhead, real-time companion dashboard for your laptop. Turn your Android phone or tablet into an intelligent second screen for live hardware telemetry, media playback controls, notification mirroring, and system audio.
 
@@ -10,9 +10,9 @@
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
-### 🖥️ Windows Tray Agent (`LaptopMonitor.Agent`)
+### Windows Tray Agent (`LaptopMonitor.Agent`)
 - **Near-Zero Idle Overhead**: Implements Windows EcoQoS / Efficiency Mode. Hardware counters are strictly sampled **only** when an active companion is connected and requests `"mode": "full"`.
 - **Hardware Telemetry Engine**:
   - **CPU**: Real-time total processor utility and thermal data.
@@ -32,7 +32,7 @@
   - Instant Zeroconf/mDNS service broadcasting (`_laptopmon._tcp`) via `Haukcode.Mdns`.
   - Secure 6-digit PIN pairing.
 
-### 📱 Android Companion App (`androidapp`)
+### Android Companion App (`androidapp`)
 - **Material 3 Tonal Design**: Sleek dark UI with Stitch design tokens, high-contrast accents, and tabular typography to prevent horizontal jitter.
 - **Adaptive Layouts**:
   - **Portrait Mode**: Zero-scroll compact layout on standard phones with smooth fallback to `SingleChildScrollView` on compact or split-screen displays.
@@ -43,7 +43,7 @@
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 flowchart TD
@@ -79,7 +79,7 @@ flowchart TD
 
 ---
 
-## 📡 WebSocket Protocol
+## WebSocket Protocol
 
 Communication between the Windows Agent and the Android App occurs over an authenticated WebSocket connection on ports `8765-8770`.
 
@@ -89,7 +89,7 @@ ws://<laptop-ip>:<port>/?pin=<6-digit-pin>
 ```
 - If the PIN is missing or invalid, the server immediately returns `HTTP 401 Unauthorized` and closes the connection.
 
-### Inbound Server Packets (Laptop ➔ Mobile)
+### Inbound Server Packets (Laptop to Mobile)
 | Packet Type | Description | Example Payload |
 |---|---|---|
 | `telemetry` | 1-second interval hardware metrics | `{"type":"telemetry","cpu":14.2,"ram":42.5,"gpu":18,"gpuTemp":54,"disk":2.1}` |
@@ -98,7 +98,7 @@ ws://<laptop-ip>:<port>/?pin=<6-digit-pin>
 | `notification` | Mirrored Windows toast notification | `{"type":"notification","id":1024,"app":"Slack","title":"Alice","body":"Hi there!"}` |
 | `media` | Currently playing media title & state | `{"type":"media","title":"Song Title","isPlaying":true}` |
 
-### Outbound Client Packets (Mobile ➔ Laptop)
+### Outbound Client Packets (Mobile to Laptop)
 | Packet Type | Description | Example Payload |
 |---|---|---|
 | `mode` | Request telemetry mode (`full` or `notif_only`) | `{"type":"mode","value":"full"}` |
@@ -108,7 +108,7 @@ ws://<laptop-ip>:<port>/?pin=<6-digit-pin>
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - **Windows Host**:
@@ -156,7 +156,7 @@ ws://<laptop-ip>:<port>/?pin=<6-digit-pin>
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 LaptopDashboard/
@@ -190,7 +190,7 @@ LaptopDashboard/
 
 ---
 
-## 🛡️ Repository Guardrails
+## Repository Guardrails
 
 The project strictly follows architectural guardrails documented in [AGENTS.md](file:///D:/Programming%20Projects/C%23/LaptopDash/LaptopMonitor/AGENTS.md):
 - **C# Dependency Whitelist**: `LaptopMonitor.Agent` references only `System.Diagnostics.PerformanceCounter`, `NAudio.Wasapi`, and `Haukcode.Mdns`. No external websocket or JSON packages are permitted.
@@ -199,5 +199,5 @@ The project strictly follows architectural guardrails documented in [AGENTS.md](
 
 ---
 
-## 📄 License
+## License
 This project is open-source under the [MIT License](LICENSE).
