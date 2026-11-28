@@ -73,8 +73,8 @@ flowchart TD
         AppState --> UI
     end
 
-    Mdns -. mDNS Broadcast .-> Bonsoir
-    WSClient <== WebSocket JSON (ws://IP:8765/?pin=PIN) ==> Server
+    Mdns -.->|"mDNS Service Broadcast"| Bonsoir
+    WSClient <-->|"WebSocket JSON (Port 8765-8770)"| Server
 ```
 
 ---
